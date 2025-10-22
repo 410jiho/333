@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>(주)케이엠 · KT하이오더 & 서빙로봇</title>
+  <meta name="theme-color" content="#ffffff" />
+  <style>
+    :root{
+      --kt:#e6002d; --mint:#27c2b6;
+      --text:#e9eef5; --muted:#9aa7b8; --line:#232a36;
+      --bg: #0c0f14; --panel:#141a22; --card:#161a22;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Noto Sans KR, Arial, sans-serif;
+      color:var(--text);
+      background: linear-gradient(180deg, #0b0f17, #121829);
+      display:grid; grid-template-rows:auto 1fr;
+    }
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:5;
+      background: rgba(0,0,0,.25); backdrop-filter: blur(6px);
+      border-bottom:1px solid var(--line);
+      padding: max(10px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--kt)}
+    .top-actions{display:flex; gap:8px; align-items:center}
+    .btn{
+      appearance:none; border:1px solid #2a3344; background:#1a2131; color:var(--text);
+      padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700;
+    }
+    .btn.primary{ background: var(--kt); color:#fff; border-color:#b00022; }
+    .btn:active{ transform: translateY(1px); }
+
+    /* HERO Title block */
+    .hero{
+      padding: clamp(24px, 8vw, 80px) clamp(18px, 6vw, 80px) clamp(10px, 4vw, 20px);
+      border-bottom:1px solid var(--line);
+    }
+    .hero .line{
+      display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px;
+      line-height:1; margin-bottom: clamp(10px, 2.4vw, 18px);
+    }
+    .hero .km{ font-weight:900; color:#111; font-size: clamp(28px, 6.5vw, 56px); letter-spacing:-0.02em; }
+    .hero .kt{ font-weight:900; color:var(--kt); font-size: clamp(34px, 7.2vw, 64px); letter-spacing:-0.02em; }
+    .hero .amp{ font-weight:900; color:#111; font-size: clamp(28px, 6.5vw, 56px); }
+    .hero .srv{ font-weight:900; color:var(--mint); font-size: clamp(34px, 7.2vw, 64px); }
+
+    main{ padding: clamp(16px, 4vw, 40px); padding-bottom: calc(120px + env(safe-area-inset-bottom));}
+    /* Large images grid */
+    .grid{
+      display:grid; gap: clamp(16px, 2.5vw, 24px);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+    figure{
+      margin:0; background:var(--card); border:1px solid var(--line); border-radius:16px;
+      overflow:hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    figure img{ width:100%; height:auto; display:block; }
+    figcaption{
+      padding: 12px 14px; font-weight:800; letter-spacing:-0.01em;
+      border-top:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .cap-left{ display:flex; align-items:center; gap:10px; }
+    .badge{ font-size:12px; color:#374151; background:#eef2f7; border:1px solid #dbe3ee; padding:4px 8px; border-radius:999px; }
+
+    /* Bottom fixed controls */
+    .cta-wrap{
+      position: fixed; left:0; right:0; bottom:0; z-index:6;
+      display:flex; align-items:center; justify-content:center; gap:12px;
+      padding: 12px clamp(14px, 4vw, 40px) calc(12px + env(safe-area-inset-bottom));
+      background: transparent;
+      border-top: none;
+    }
+    .cta{ cursor:pointer; min-width: min(92vw, 700px); text-align:center; border-radius:999px; padding:16px 22px; border:1px solid #b00022; background:var(--kt); color:#fff; font-weight:900; font-size: clamp(20px, 3.6vw, 26px); }
+    .dl-all{ position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 6; }
+    .dl-all .btn{ border-color:#cbd5e1; padding:20px 28px; font-size:22px; border-width:2px; }
+
+    /* Dialogs */
+    dialog::backdrop{ background: rgba(0,0,0,.55); }
+    dialog[open]{ border:none; padding:0; border-radius:12px; width:min(96vw, 900px); background:#fff; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+    .modal-bar{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); background:#f8fafc; gap:8px; }
+    .modal-title{ font-weight:800; font-size:14px; }
+    .form main{ background:#fff; }
+    table{ width:100%; border-collapse:collapse }
+    th,td{ padding:10px 12px; border-bottom:1px solid var(--line); font-size:14px; }
+    th{ background:#f8fafc; text-align:left }
+    tbody tr:hover{ background:#f9fafb }
+    .muted{ color:var(--muted); font-size:12px }
+  
+/* --- v13 mobile enhancements --- */
+@media (max-width: 720px){
+  dialog[open]{ width:min(96vw, 96vw); }
+  .modal-bar{ flex-wrap:wrap; gap:6px; }
+  .modal-bar .btn{ padding:12px 14px; }
+  .cta{ padding:18px 24px; font-size: clamp(20px, 4.4vw, 22px); }
+  .btn{ padding:12px 16px; }
+  .dl-all .btn{ padding:22px 30px; font-size: 24px; }
+}
+.table-wrap{ overflow-x:auto; }
+.table-wrap table{ min-width: 520px; }
+@supports (padding: max(0px)) {
+  .cta-wrap{ padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+}
+
+</style>
+<script>const ADMIN_SECRET = "9377";</script>
+</head>
+<body>
+  <header>
+    
+    
+    
+    <div class="brand" style="gap:14px; margin-top: 8px;">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="header-title" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;line-height:1.05">
+        <span style="font-weight:900;color:#fff;font-size:clamp(24px,4.4vw,34px)">(주)케이엠</span>
+        <span style="font-weight:900;color:#e6002d;font-size:clamp(26px,4.8vw,36px)">KT하이오더</span>
+        <span style="font-weight:900;color:#fff;font-size:clamp(24px,4.4vw,34px)">&</span>
+        <span style="font-weight:900;color:#27c2b6;font-size:clamp(26px,4.8vw,36px)">서빙로봇</span>
+      </div>
+    </div>
+    
+    </div>
+    
+    </div>
+    
+    
+  
+    <div class="top-actions" style="gap:8px"><button class="btn" id="relockBtn" style="display:none;">잠금</button>
+      <button class="btn" id="adminLock"><span id="lockIcon">🔒</span> 관리자</button>
+      <button class="btn" id="openAdmin" style="display:none; position:relative;">
+        신청현황
+        <span id="badge" style="display:none; position:absolute; top:-6px; right:-6px; background:#e6002d; color:#fff; border-radius:999px; padding:2px 6px; font-size:11px; font-weight:900;">0</span>
+      </button>
+    </div>
+  </header>
+    
+<main>
+    <!-- Large images visible by default -->
+    <section class="grid">
+      <figure>
+        <img src="hero-006.jpg" alt="KT하이오더" />
+        <figcaption>
+          <span class="cap-left"><span class="badge">01</span> KT하이오더</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="hero-001.jpg" alt="서빙로봇" />
+        <figcaption>
+          <span class="cap-left"><span class="badge">02</span> 서빙로봇</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="hero-005.jpg" alt="통신상품" />
+        <figcaption>
+          <span class="cap-left"><span class="badge">03</span> 통신상품</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="hero-004.jpg" alt="제공 서비스" />
+        <figcaption>
+          <span class="cap-left"><span class="badge">04</span> 제공 서비스</span>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <!-- Bottom controls -->
+  <div class="cta-wrap">
+    <button class="cta" id="openContact">상담 신청</button>
+  </div>
+  <div class="dl-all">
+    <a class="btn" href="images_all.zip" download>전체 다운로드</a>
+  </div>
+
+  
+  
+  <!-- 상담 신청 폼 -->
+  <dialog id="contact">
+    <form class="form" method="dialog" id="contactForm" novalidate>
+      <div class="modal-bar">
+        <div class="modal-title">상담 신청</div>
+        <button class="btn" id="cancelBtn" type="button">닫기</button>
+      </div>
+      <main style="padding:16px">
+        <label for="name">이름</label>
+        <input type="text" id="name" name="name" placeholder="예) 홍길동" required />
+        <label for="phone">연락처</label>
+        <input type="tel" id="phone" name="phone" placeholder="예) 010-1234-5678" required />
+        <button class="btn primary submit" id="submitBtn" type="submit" style="margin-top:14px;width:100%;font-size:18px;">제출</button>
+      </main>
+    </form>
+  </dialog>
+    
+    
+
+  
+
+  <div class="toast" id="toast" style="position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#111827;color:#fff;border:1px solid #0b1220;padding:10px 14px;border-radius:12px;display:none;z-index:7">제출되었습니다!</div>
+
+  <script>
+  const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbxFr5BX5k59RxpdaTLGxG3Djwf327VVs19emwtYFSGO7c8V8-QwsNF2FoNu6pOcCesk/exec";
+
+    // Local storage
+    const KEY = 'km_consult_submissions_v1';
+    const loadAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+    const saveAll = (arr) => localStorage.setItem(KEY, JSON.stringify(arr));
+
+    // 신청 폼
+    const contact = document.getElementById('contact');
+    const openContact = document.getElementById('openContact');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const form = document.getElementById('contactForm');
+    const toast = document.getElementById('toast');
+    openContact.addEventListener('click', () => contact.showModal());
+    cancelBtn.addEventListener('click', () => contact.close());
+    
+    
+    
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+      const list = loadAll();
+      list.push({ ts: new Date().toISOString(), name, phone });
+      saveAll(list);
+      if (toast) { toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800); }
+      form.reset();
+      contact.close();
+      updateBadge();
+    });
+    const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+      const list = loadAll();
+      list.push({ ts: new Date().toISOString(), name, phone });
+      saveAll(list);
+      if (toast) { toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800); }
+      form.reset();
+      contact.close();
+      updateBadge();
+    });
+    const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+      try {
+        const res = await fetch(SUBMIT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone })
+        });
+        if (!res.ok) throw new Error('전송 실패: ' + res.status);
+        toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800);
+        form.reset(); contact.close();
+      } catch (err) {
+        alert('제출에 실패했습니다. 잠시 후 다시 시도해주세요.
+' + err.message);
+      }
+    });
+    const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+      const list = loadAll();
+      list.push({ ts: new Date().toISOString(), name, phone });
+      saveAll(list);
+      toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800);
+      form.reset(); contact.close();
+    });
+
+    </script>
+
+<script>
+  (function() {
+    const contact = document.getElementById('contact');
+    const openContact = document.getElementById('openContact');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const form = document.getElementById('contactForm');
+    const toast = document.getElementById('toast');
+
+    if (openContact && contact) {
+      openContact.addEventListener('click', () => {
+        if (typeof contact.showModal === 'function') contact.showModal();
+        else contact.setAttribute('open','');
+      });
+    }
+    if (cancelBtn && contact) cancelBtn.addEventListener('click', () => contact.close());
+
+    if (form) {
+      
+    
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+      const list = loadAll();
+      list.push({ ts: new Date().toISOString(), name, phone });
+      saveAll(list);
+      if (toast) { toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800); }
+      form.reset();
+      contact.close();
+      updateBadge();
+    });
+    const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+      const list = loadAll();
+      list.push({ ts: new Date().toISOString(), name, phone });
+      saveAll(list);
+      if (toast) { toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800); }
+      form.reset();
+      contact.close();
+      updateBadge();
+    });
+    const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        if (!name || !phone) { alert('이름과 연락처를 입력해주세요.'); return; }
+        try {
+          const res = await fetch(SUBMIT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone })
+          });
+          if (!res.ok) throw new Error('전송 실패: ' + res.status);
+          if (toast) { toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 1800); }
+          form.reset();
+          contact.close();
+        } catch (err) {
+          alert('제출에 실패했습니다. 잠시 후 다시 시도해주세요.\n' + err.message);
+        }
+      });
+    }
+  })();
+</script>
+
+
+  <!-- 신청현황(관리자) -->
+  <dialog id="admin">
+    <div class="modal-bar">
+      <div class="modal-title">신청현황 (관리자 전용)</div>
+      <div>
+        <button class="btn" id="exportXls">엑셀 저장</button>
+        <button class="btn" id="clearAll">전체 삭제</button>
+        <button class="btn" id="closeAdmin">닫기</button>
+      </div>
+    </div>
+    <div style="padding:0 0 10px 0">
+      <div class="table-wrap"><table>
+        <thead><tr><th style="width:160px">시간</th><th style="width:220px">이름</th><th>연락처</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div style="padding:10px 12px"><span class="muted">※ 이 데이터는 이 기기에만 저장됩니다.</span></div>
+    </div>
+  </dialog>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+  // ---- Helpers ----
+  const KEY='km_consult_submissions_v1';
+  function loadAll(){ try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]} }
+  function saveAll(arr){ localStorage.setItem(KEY, JSON.stringify(arr)) }
+  function fmt(ts){ try{const d=new Date(ts);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())}catch{return ts} }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])) }
+
+  // ---- Elements ----
+  const adminDlg = document.getElementById('admin');
+  const rowsEl = document.getElementById('rows');
+  const badge = document.getElementById('badge');
+  const openAdminBtn = document.getElementById('openAdmin');
+  const adminLock = document.getElementById('adminLock');
+  const relockBtn = document.getElementById('relockBtn');
+  const contact = document.getElementById('contact');
+  const openContact = document.getElementById('openContact');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const form = document.getElementById('contactForm');
+  const toast = document.getElementById('toast');
+
+  // ---- Admin lock ----
+  const ADMIN_PIN='9377';
+  function isUnlocked(){ return localStorage.getItem('km_admin_unlocked')==='1' }
+  function setUnlocked(v){ localStorage.setItem('km_admin_unlocked', v?'1':'0') }
+  function applyLockUI(){
+    if (!openAdminBtn || !adminLock || !relockBtn) return;
+    if (isUnlocked()){
+      adminLock.style.display='none';
+      relockBtn.style.display='inline-block';
+      openAdminBtn.style.display='inline-block';
+      updateBadge();
+    } else {
+      adminLock.style.display='inline-block';
+      relockBtn.style.display='none';
+      openAdminBtn.style.display='none';
+    }
+  }
+  if (adminLock){
+    adminLock.addEventListener('click', ()=>{
+      const pin = prompt('관리자 PIN을 입력하세요');
+      if (pin===ADMIN_PIN){ setUnlocked(true); applyLockUI(); alert('관리자 모드가 활성화되었습니다.'); }
+      else if (pin!==null){ alert('PIN이 올바르지 않습니다.'); }
+    });
+  }
+  if (relockBtn){
+    relockBtn.addEventListener('click', ()=>{
+      if (confirm('관리자 모드를 종료하고 다시 잠그시겠습니까?')){
+        setUnlocked(false);
+        applyLockUI();
+        alert('관리자 모드가 종료되었습니다.');
+      }
+    });
+  }
+
+  // ---- UI updates ----
+  function refreshTable(){
+    if (!rowsEl) return;
+    const list = loadAll();
+    rowsEl.innerHTML='';
+    for (const it of list){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${fmt(it.ts)}</td><td>${escapeHtml(it.name)}</td><td>${escapeHtml(it.phone)}</td>`;
+      rowsEl.appendChild(tr);
+    }
+  }
+  function updateBadge(){
+    if (!badge) return;
+    const count = loadAll().length;
+    if (count>0){ badge.style.display='inline-block'; badge.textContent=count; }
+    else { badge.style.display='none'; }
+  }
+
+  // ---- Open/close Admin ----
+  if (openAdminBtn && adminDlg){
+    openAdminBtn.addEventListener('click', ()=>{ refreshTable(); try{adminDlg.showModal()}catch{adminDlg.setAttribute('open','')} });
+    const closeAdmin = document.getElementById('closeAdmin');
+    if (closeAdmin) closeAdmin.addEventListener('click', ()=> adminDlg.close());
+    const clearAll = document.getElementById('clearAll');
+    if (clearAll) clearAll.addEventListener('click', ()=>{ if(confirm('모든 신청 데이터를 삭제할까요?')){ saveAll([]); refreshTable(); updateBadge(); } });
+    const exportXls = document.getElementById('exportXls');
+    if (exportXls) exportXls.addEventListener('click', ()=>{
+      const list = loadAll();
+      const xmlHead = `<?xml version="1.0"?>
+        <?mso-application progid="Excel.Sheet"?>
+        <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+          xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:x="urn:schemas-microsoft-com:office:excel"
+          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+          <Worksheet ss:Name="신청현황"><Table>
+            <Row><Cell><Data ss:Type="String">시간</Data></Cell><Cell><Data ss:Type="String">이름</Data></Cell><Cell><Data ss:Type="String">연락처</Data></Cell></Row>`;
+      const rowsXml = list.map(it=>`<Row><Cell><Data ss:Type="String">${fmt(it.ts)}</Data></Cell><Cell><Data ss:Type="String">${escapeHtml(it.name)}</Data></Cell><Cell><Data ss:Type="String">${escapeHtml(it.phone)}</Data></Cell></Row>`).join('');
+      const xmlTail = `</Table></Worksheet></Workbook>`;
+      const blob = new Blob([xmlHead+rowsXml+xmlTail], {type:'application/vnd.ms-excel'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='신청현황.xls'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+  }
+
+  // ---- Open/close Contact ----
+  if (openContact && contact){
+    openContact.addEventListener('click', ()=>{ try{contact.showModal()}catch{contact.setAttribute('open','')} });
+  }
+  if (cancelBtn && contact){ cancelBtn.addEventListener('click', ()=> contact.close()); }
+
+  // ---- Submit handler (store locally + update UI) ----
+  if (form){
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = (document.getElementById('name')||{}).value?.trim();
+      const phone = (document.getElementById('phone')||{}).value?.trim();
+      if (!name || !phone){ alert('이름과 연락처를 입력해주세요.'); return; }
+      const list = loadAll();
+      list.push({ ts: new Date().toISOString(), name, phone });
+      saveAll(list);
+      if (toast){ toast.style.display='block'; setTimeout(()=> toast.style.display='none', 1500); }
+      contact.close(); form.reset();
+      updateBadge();
+      if (adminDlg && (adminDlg.open || adminDlg.hasAttribute('open'))) refreshTable();
+    });
+  }
+
+  // Init on load
+  updateBadge(); applyLockUI();
+</script>
+
+
+<script>
+(function(){
+  if (window.__km_sync_injected__) return;
+  window.__km_sync_injected__ = true;
+  function fmt(ts){ try{const d=new Date(ts); const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()); }catch(e){ return ts; } }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m])); }
+  const badge=document.getElementById('badge'), rowsEl=document.getElementById('rows');
+  const form=document.getElementById('contactForm'), contact=document.getElementById('contact'), toast=document.getElementById('toast');
+  async function fetchList(){
+    try{
+      const res = await fetch(SUBMIT_URL + '?mode=list&secret=' + encodeURIComponent(ADMIN_SECRET), {cache:'no-store'});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const list = Array.isArray(data.rows) ? data.rows : [];
+      if (badge){ if (list.length>0){ badge.style.display='inline-block'; badge.textContent=list.length; } else { badge.style.display='none'; } }
+      if (rowsEl){
+        rowsEl.innerHTML='';
+        for (const it of list){
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${fmt(it.ts)}</td><td>${escapeHtml(it.name)}</td><td>${escapeHtml(it.phone)}</td>`;
+          rowsEl.appendChild(tr);
+        }
+      }
+    }catch(e){ console.warn('fetchList failed', e); }
+  }
+  if (form){
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name=(document.getElementById('name')||{}).value?.trim();
+      const phone=(document.getElementById('phone')||{}).value?.trim();
+      if(!name||!phone){ alert('이름과 연락처를 입력해주세요.'); return; }
+      try{
+        const res = await fetch(SUBMIT_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name, phone }) });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        if (toast){ toast.style.display='block'; setTimeout(()=> toast.style.display='none', 1500); }
+        if (contact) contact.close();
+        form.reset();
+        fetchList();
+      }catch(err){ alert('제출 실패: ' + err.message); }
+    });
+  }
+  const openAdminBtn=document.getElementById('openAdmin'), adminDlg=document.getElementById('admin');
+  if (openAdminBtn && adminDlg){
+    openAdminBtn.addEventListener('click', ()=>{ setTimeout(fetchList, 50); });
+  }
+  fetchList();
+})();
+</script>
+
+</body>
+</html>
